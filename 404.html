@@ -3,18 +3,26 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Puck Bros Hockey</title>
+  <title>Page not found</title>
   <script>
-    // Any mistyped address on this site (e.g. /puckbros or /PUCKBROS/) goes to the game.
-    // Invite codes in the address are kept.
-    location.replace('/PuckBros/' + location.search + location.hash);
+    // Mistyped Puck Bros addresses (/puckbros, /PUCKBROS/, /puck-bros ...) go to the game,
+    // keeping invite codes. Every other wrong address just shows this page.
+    (function () {
+      var first = location.pathname.split('/')[1] || '';
+      if (first.toLowerCase().replace(/[^a-z]/g, '') === 'puckbros') {
+        location.replace('/PuckBros/' + location.search + location.hash);
+      }
+    })();
   </script>
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #070b14; color: #eef3fb; font: 600 18px system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #070b14; color: #eef3fb; font: 600 18px Inter, system-ui, sans-serif; text-align: center; padding: 16px; }
     a { color: #f26b1d; }
   </style>
 </head>
 <body>
-  <p>Taking you to <a href="/PuckBros/">Puck Bros Hockey</a>…</p>
+  <div>
+    <h1>Page not found</h1>
+    <p>Check the address, or <a href="/">see all of Levi's games</a>.</p>
+  </div>
 </body>
 </html>
