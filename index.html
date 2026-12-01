@@ -17,14 +17,18 @@
     h1 { font-family: Bungee, sans-serif; font-weight: 400; font-size: clamp(34px, 7vw, 56px); margin: 0 0 4px; letter-spacing: 1px; }
     p.sub { color: var(--muted); margin: 0 0 28px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-    a.game { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; transition: transform .12s, border-color .12s; }
-    a.game:hover { transform: translateY(-3px); border-color: var(--accent); }
-    a.game.featured { background: linear-gradient(150deg, #1d2d4d, #0f1828 70%); border-color: rgba(242,107,29,0.5); grid-column: 1 / -1; }
+    .game { display: block; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; transition: transform .12s, border-color .12s; }
+    .game:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .game.featured { background: linear-gradient(150deg, #1d2d4d, #0f1828 70%); border-color: rgba(242,107,29,0.5); grid-column: 1 / -1; }
     .emoji { font-size: 40px; }
     .name { font-family: Bungee, sans-serif; font-size: 26px; margin: 8px 0 4px; }
     .featured .name { font-size: 36px; }
     .desc { color: var(--muted); font-size: 15px; line-height: 1.45; }
-    .play { display: inline-block; margin-top: 14px; background: var(--accent); color: #fff; font-family: Bungee, sans-serif; padding: 10px 20px; border-radius: 10px; }
+    .link { margin-top: 12px; font-size: 14px; color: #cfe0ff; word-break: break-all; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .play { display: inline-block; background: var(--accent); color: #fff; font-family: Bungee, sans-serif; padding: 10px 20px; border-radius: 10px; text-decoration: none; }
+    .copy { font: 700 14px Inter, system-ui, sans-serif; color: var(--text); background: rgba(255,255,255,0.07); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; cursor: pointer; }
+    .copy:hover { background: rgba(255,255,255,0.14); }
   </style>
 </head>
 <body>
@@ -33,21 +37,34 @@
     <p class="sub">Pick a game and play right in your browser.</p>
     <div class="grid" id="games"></div>
   </main>
+  <script src="/games.js"></script>
   <script>
-    // Add more games here: { name, path, emoji, desc }
-    const GAMES = [
-      { name: 'Puck Bros', path: '/PuckBros/', emoji: '🏒', desc: '3D hockey with real rules, overtime, shootouts, and online parties with friends.', featured: true },
-    ];
+    // Every game gets its own card with its own link (and a copy button for sharing).
     const box = document.getElementById('games');
-    for (const g of GAMES) {
-      const a = document.createElement('a');
-      a.className = 'game' + (g.featured ? ' featured' : '');
-      a.href = g.path;
-      a.innerHTML = '<div class="emoji"></div><div class="name"></div><div class="desc"></div><span class="play">PLAY</span>';
-      a.querySelector('.emoji').textContent = g.emoji;
-      a.querySelector('.name').textContent = g.name;
-      a.querySelector('.desc').textContent = g.desc;
-      box.appendChild(a);
+    for (const g of window.GAMES) {
+      const url = location.origin + g.path;
+      const card = document.createElement('div');
+      card.className = 'game' + (g.featured ? ' featured' : '');
+      card.innerHTML =
+        '<div class="emoji"></div><div class="name"></div><div class="desc"></div>' +
+        '<div class="link"><span class="url"></span></div>' +
+        '<div class="actions"><a class="play">PLAY</a><button class="copy">Copy link</button></div>';
+      card.querySelector('.emoji').textContent = g.emoji;
+      card.querySelector('.name').textContent = g.name;
+      card.querySelector('.desc').textContent = g.desc;
+      card.querySelector('.url').textContent = url.replace(/^https?:\/\//, '');
+      card.querySelector('.play').href = g.path;
+      const btn = card.querySelector('.copy');
+      btn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(url);
+          btn.textContent = 'Copied!';
+        } catch (e) {
+          prompt('Copy this link:', url);
+        }
+        setTimeout(() => (btn.textContent = 'Copy link'), 1500);
+      };
+      box.appendChild(card);
     }
   </script>
 </body>

@@ -4,13 +4,25 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Page not found</title>
+  <script src="/games.js"></script>
   <script>
-    // Mistyped Puck Bros addresses (/puckbros, /PUCKBROS/, /puck-bros ...) go to the game,
-    // keeping invite codes. Every other wrong address just shows this page.
+    // Any game's address works however it's typed (/puckbros, /PUCK-BROS, /hockey ...).
+    // Invite codes in the link are kept. Unknown addresses just show this page.
     (function () {
-      var first = location.pathname.split('/')[1] || '';
-      if (first.toLowerCase().replace(/[^a-z]/g, '') === 'puckbros') {
-        location.replace('/PuckBros/' + location.search + location.hash);
+      var norm = function (t) { return String(t).toLowerCase().replace(/[^a-z0-9]/g, ''); };
+      var first = norm(location.pathname.split('/')[1] || '');
+      if (!first) return;
+      var games = window.GAMES || [];
+      for (var i = 0; i < games.length; i++) {
+        var g = games[i];
+        var names = [g.path.split('/')[1]].concat(g.aliases || []);
+        for (var j = 0; j < names.length; j++) {
+          // never redirect a page to itself (avoids loops if a game is offline)
+          if (norm(names[j]) === first && location.pathname.indexOf(g.path) !== 0) {
+            location.replace(g.path + location.search + location.hash);
+            return;
+          }
+        }
       }
     })();
   </script>

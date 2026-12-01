@@ -2,5 +2,11 @@
 
 The home page for Levi's browser games: https://leviduntsch87.github.io
 
-- `index.html`: lists the games. To add one, add an entry to the `GAMES` list.
-- `404.html`: mistyped Puck Bros addresses (like `/puckbros`) go to https://leviduntsch87.github.io/PuckBros/, with party invite codes kept. Any other unknown address shows "Page not found" with a link back here.
+Every game has its own link, and the home page lists them all:
+
+| Game | Its own link | Short links |
+| --- | --- | --- |
+| Puck Bros | https://leviduntsch87.github.io/PuckBros/ | `/hockey`, `/puck` |
+
+- Any capitalization works (`/puckbros`, `/PUCK-BROS`), and party invite codes in the link are kept.
+- To add a game, add one entry to `games.js`. It then shows up on the home page and gets the same forgiving links.
